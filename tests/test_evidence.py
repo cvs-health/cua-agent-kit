@@ -8,6 +8,7 @@ from typing import Literal
 
 import pytest
 
+from cua_agent_kit.core.artifacts import redact_values
 from cua_agent_kit.core.run_context import RunContext, build_run_context
 from cua_agent_kit.core.telemetry import emit_run_event
 
@@ -83,3 +84,9 @@ def test_deterministic_run_does_not_record_a_model(context: RunContext) -> None:
     deterministic = build_run_context("deterministic", context.config)
     assert deterministic.model is None
     assert "model" not in deterministic.metadata()
+
+
+def test_redact_masks_value_containing_another_value() -> None:
+    text = "username demo, password demo-password"
+    for order in (("demo", "demo-password"), ("demo-password", "demo")):
+        assert redact_values(text, order) == "username [REDACTED], password [REDACTED]"
