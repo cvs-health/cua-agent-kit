@@ -18,14 +18,9 @@ from openai.types.responses import (
 from openai.types.responses.computer_action import ComputerAction
 from openai.types.responses.response_computer_tool_call import Action
 
+from cua_agent_kit.core.artifacts import redact_values
+
 logger = logging.getLogger(__name__)
-
-
-def redact(text: str, sensitive_values: tuple[str, ...]) -> str:
-    for value in sensitive_values:
-        if value:
-            text = text.replace(value, "[REDACTED]")
-    return text
 
 
 def _summarize_action(
@@ -42,7 +37,7 @@ def _summarize_action(
                 f"by ({action.scroll_x}, {action.scroll_y})"
             )
         case "type":
-            return f"type {redact(action.text, sensitive_values)!r}"
+            return f"type {redact_values(action.text, sensitive_values)!r}"
         case "keypress":
             return f"keypress {action.keys}"
         case _:
@@ -72,7 +67,7 @@ def _flush_buffer(
     """Log and clear buffered text, returning whether anything was emitted."""
     if not parts:
         return False
-    text = redact("".join(parts), sensitive_values)
+    text = redact_values("".join(parts), sensitive_values)
     logger.debug("%s%s", prefix, text)
     parts.clear()
     return True
@@ -114,4 +109,4 @@ async def log_streamed_events(
     _flush_buffer(reasoning_parts, sensitive_values, prefix="[reasoning] ")
     emitted_text |= _flush_buffer(text_parts, sensitive_values)
     if not emitted_text and result.final_output:
-        logger.debug("%s", redact(str(result.final_output), sensitive_values))
+        logger.debug("%s", redact_values(str(result.final_output), sensitive_values))

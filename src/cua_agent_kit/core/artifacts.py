@@ -13,6 +13,12 @@ ARTIFACT_SCHEMA_VERSION = 2
 logger = logging.getLogger(__name__)
 
 
+def redact_values(text: str, sensitive_values: tuple[str, ...]) -> str:
+    for value in sorted(filter(None, sensitive_values), key=len, reverse=True):
+        text = text.replace(value, "[REDACTED]")
+    return text
+
+
 class RunArtifacts:
     """Persist plain evidence and metadata using the existing v2 file format."""
 
@@ -103,7 +109,4 @@ class RunArtifacts:
         )
 
     def redact(self, text: str) -> str:
-        for value in self._sensitive_values:
-            if value:
-                text = text.replace(value, "[REDACTED]")
-        return text
+        return redact_values(text, self._sensitive_values)

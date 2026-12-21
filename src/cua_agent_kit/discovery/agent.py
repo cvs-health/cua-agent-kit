@@ -7,7 +7,8 @@ from agents import Agent, AsyncComputer, ComputerTool, ModelSettings, RunConfig,
 from agents.tool import ComputerToolSafetyCheckData
 from openai.types.shared.reasoning import Reasoning
 
-from cua_agent_kit.discovery.stream_output import log_streamed_events, redact
+from cua_agent_kit.core.artifacts import redact_values
+from cua_agent_kit.discovery.stream_output import log_streamed_events
 
 logger = logging.getLogger(__name__)
 
@@ -60,6 +61,6 @@ class ComputerAgent:
         code = data.safety_check.code or "unknown"
         message = data.safety_check.message or "No message provided."
         logger.debug(
-            "Safety check %s: %s", code, redact(message, self.sensitive_values)
+            "Safety check %s: %s", code, redact_values(message, self.sensitive_values)
         )
         return False
